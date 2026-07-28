@@ -74,4 +74,7 @@ class Dataset:
         random.seed(SEED)
         permutation = list(range(len(self.data)))
         random.shuffle(permutation)
-        return permutation[: int(len(self.data) * self.splits[split])]
+        split_size = int(len(self.data) * self.splits[split])
+        if split == "train":
+            return permutation[:split_size]
+        return permutation[split_size:]
