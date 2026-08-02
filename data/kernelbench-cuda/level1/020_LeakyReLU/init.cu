@@ -60,11 +60,14 @@ __global__ void leaky_relu_fp16_kernel(
     }
 
     // Handle remaining elements (tail)
-    if (idx < total_elems && idx + vec_size - 1 >= total_elems) {
-        for (int i = idx; i < total_elems && i < idx + vec_size; ++i) {
-            float x = __half2float(in[i]);
-            float y = x >= 0.f ? x : x * negative_slope;
-            out[i] = __float2half_rn(y);
+    int tail_start = (total_elems / vec_size) * vec_size;
+    for (int i = idx; i < total_elems; i += blockDim.x * gridDim.x * vec_size) {
+        if (i == tail_start) {
+            for (int j = i; j < total_elems; ++j) {
+                float x = __half2float(in[j]);
+                float y = x >= 0.f ? x : x * negative_slope;
+                out[j] = __float2half_rn(y);
+            }
         }
     }
 }
